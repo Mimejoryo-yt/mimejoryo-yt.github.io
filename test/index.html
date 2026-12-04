@@ -171,6 +171,29 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
 .why p { font-size: 18px; line-height: 1.5; color: var(--cream2); }
 .why .yo { color: var(--yo); font-weight: 800; }
 
+/* result of Test 1 outside the paid course (#result.free): what holds him back first, in gold; his score under it,
+   smaller, as the measure; then the next step as the main way out, and the offer behind one quiet line */
+.lead-name { margin-top: 10px; font-size: clamp(36px, 12vw, 54px); line-height: .95; letter-spacing: .01em; color: var(--gold);
+  text-shadow: 0 4px 0 var(--ink); }
+.lead .low-sub { margin-top: 7px; }
+.lead .cost { margin-top: 14px; }
+#result.free .scorebox { margin-top: clamp(16px, calc(var(--vh) * 2.8), 28px); padding-top: clamp(12px, calc(var(--vh) * 2), 18px);
+  border-top: 2px solid var(--line); text-align: left; }
+#result.free .score { justify-content: flex-start; gap: 10px; margin-top: 6px; }
+#result.free .num { height: clamp(46px, calc(var(--vh) * 7.4), 64px); }
+#result.free .of { font-size: clamp(18px, 5vw, 22px); padding-bottom: .3em; }
+#result.free .scale { margin-top: clamp(14px, calc(var(--vh) * 2.2), 22px); }
+#result.free .areas { margin-top: clamp(12px, calc(var(--vh) * 2.2), 24px); }
+.step-line { font-size: clamp(25px, 7.4vw, 31px); line-height: 1.02; letter-spacing: .01em; color: var(--cream); }
+#stepGo { margin-top: 16px; padding: 12px 14px; font-size: clamp(20px, 5.9vw, 23px); letter-spacing: .04em; text-align: center; text-wrap: balance; }
+.open { text-align: center; }
+.open-line { display: inline-block; min-height: 44px; padding: 10px 2px; border-radius: 10px; text-wrap: balance;
+  font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--steel-text); }
+.open-line span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.open-line svg { display: inline-block; width: 14px; height: 14px; margin-left: 5px; vertical-align: -2px; transition: transform .2s; }
+.open-line[aria-expanded="true"] svg { transform: rotate(180deg); }
+.more > .open + .offer { margin-top: 14px; }
+
 /* result: which test this was, and when the next one opens */
 .next { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 18px 16px;
   border-radius: 16px; border: 2px solid var(--line); background: var(--navy2); box-shadow: 0 5px 0 var(--ink); }
@@ -352,7 +375,13 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
   <div class="fold" id="fold">
     <header class="brand d"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3" fill="none" stroke="#f4b63f" stroke-width="3.4"/><circle cx="12" cy="12" r="3.1" fill="#e9e4d6"/></svg><span>Mi Mejor Yo</span><span class="sep">·</span><span>Test MejorYoísta</span></header>
     <div class="fold-body">
-      <div class="scorebox">
+      <div class="lead" id="lead" hidden>
+        <p class="kicker d" id="leadKicker"></p>
+        <h2 class="lead-name d" id="leadName"></h2>
+        <p class="low-sub" id="leadSub"></p>
+        <p class="cost" id="leadCost"></p>
+      </div>
+      <div class="scorebox" id="scorebox">
         <p class="kicker d" id="scoreLabel"></p>
         <div class="score">
           <svg class="num" id="num" role="img" aria-labelledby="numText"><title id="numText"></title></svg>
@@ -368,21 +397,29 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
   </div>
   <div class="more">
     <section>
-      <p class="kicker d" data-w="lowestHeading"></p>
-      <h2 class="low-name d" id="lowName"></h2>
-      <p class="low-sub" id="lowSub"></p>
-      <p class="cost" id="cost"></p>
-      <div class="todo">
+      <div id="lowHead">
+        <p class="kicker d" data-w="lowestHeading"></p>
+        <h2 class="low-name d" id="lowName"></h2>
+        <p class="low-sub" id="lowSub"></p>
+        <p class="cost" id="cost"></p>
+      </div>
+      <div class="todo" id="todo">
         <p class="todo-label d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-w="doThis"></span></p>
         <p class="todo-text" id="tonight"></p>
       </div>
     </section>
     <section class="why"><p id="why"></p></section>
+    <section class="step" id="step" hidden>
+      <p class="step-line d" id="stepLine"></p>
+      <a class="btn btn-gold d" id="stepGo" target="_blank" rel="noopener"><span id="stepButton"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <p class="offer-note" id="stepNote"></p>
+    </section>
     <section class="next" id="next">
       <svg class="cal" aria-hidden="true" focusable="false"><use href="#cal"/></svg>
       <p class="next-bold d" id="nextBold"></p>
       <p class="next-rest" id="nextRest"></p>
     </section>
+    <section class="open" id="open" hidden><button class="open-line" id="offerOpen" type="button" aria-expanded="false" aria-controls="offer"><span id="openText"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></section>
     <section class="offer" id="offer" aria-labelledby="offerName">
       <h2 class="offer-name d" id="offerName"></h2>
       <p class="offer-line" id="offerLine"></p>
@@ -432,7 +469,7 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
   {
    "key": "A",
    "name": "El Frenómetro",
-   "sub": "lo que te jala (nopor, alcohol, hierba, videojuegos)",
+   "sub": "lo que te jala (nopor, celular, videojuegos, alcohol, lo tuyo)",
    "label": "Lo que te jala",
    "inLine": "lo que te jala",
    "inMessage": "El Frenómetro",
@@ -461,11 +498,11 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
     },
     {
      "n": 3,
-     "text": "En los últimos 3 meses, ¿cuál fue tu racha más larga sin caer?",
+     "text": "En las últimas 2 semanas, ¿cuál fue tu racha más larga sin caer?",
      "options": [
-      "Más de 30 días",
-      "De 2 semanas a 30 días",
-      "De 3 días a 2 semanas",
+      "Los 14 días",
+      "De 7 a 13 días",
+      "De 3 a 6 días",
       "Menos de 3 días"
      ]
     }
@@ -503,12 +540,12 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
     },
     {
      "n": 6,
-     "text": "Lo más importante que tienes pendiente, ¿desde cuándo lo vienes posponiendo?",
+     "text": "En las últimas 2 semanas, ¿cuántos días le avanzaste a lo más importante que tienes pendiente?",
      "options": [
-      "No tengo nada así",
-      "Días",
-      "Semanas",
-      "Meses o años"
+      "Casi todos",
+      "Varios",
+      "Uno o dos",
+      "Ninguno"
      ]
     }
    ]
@@ -557,42 +594,42 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
   },
   {
    "key": "D",
-   "name": "Tu cuerpo",
+   "name": "Cómo te ves",
    "sub": null,
-   "label": "Tu cuerpo",
-   "inLine": "tu cuerpo",
-   "inMessage": "mi cuerpo",
-   "cost": "Con el cuerpo apagado, todo lo demás cuesta el doble.",
-   "tonight": "Diez minutos hoy: sentadillas, lagartijas, lo que sea. Diez, no una hora.",
+   "label": "Cómo te ves",
+   "inLine": "cómo te ves",
+   "inMessage": "cómo me veo",
+   "cost": "Mientras te veas como el que falla, vas a fallar, por más ganas que le eches.",
+   "tonight": "Esta noche escribe 3 cosas que hoy sí hiciste bien. Tres, aunque sean chiquitas.",
    "questions": [
     {
      "n": 10,
-     "text": "En las últimas 2 semanas, ¿cuántos días entrenaste o te moviste al menos 20 minutos?",
+     "text": "En las últimas 2 semanas, cuando fallaste en algo, ¿qué te dijiste casi siempre?",
      "options": [
-      "8 o más",
-      "4 a 7",
-      "1 a 3",
-      "Ninguno"
+      "\"La regué. Mañana lo arreglo.\"",
+      "\"Me pasa seguido.\"",
+      "\"Siempre me pasa lo mismo.\"",
+      "\"Así soy. No tengo remedio.\""
      ]
     },
     {
      "n": 11,
-     "text": "En las últimas 2 semanas, ¿cómo te levantaste la mayoría de los días?",
+     "text": "En las últimas 2 semanas, ¿cuántos días te acostaste sintiendo que ese día valió la pena?",
      "options": [
-      "Con energía",
-      "Normal",
-      "Cansado",
-      "Arrastrándome"
+      "Casi todos",
+      "Más de la mitad",
+      "Pocos",
+      "Ninguno"
      ]
     },
     {
      "n": 12,
-     "text": "En las últimas 2 semanas, ¿cuántos días comiste como sabes que deberías?",
+     "text": "Si hoy te prometes algo, ¿qué tanto crees que lo vas a cumplir?",
      "options": [
-      "11 o más",
-      "7 a 10",
-      "3 a 6",
-      "0 a 2"
+      "Seguro lo cumplo",
+      "Probablemente sí",
+      "Probablemente no",
+      "Ya ni me prometo cosas"
      ]
     }
    ]
@@ -609,22 +646,22 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
    "questions": [
     {
      "n": 13,
-     "text": "En las últimas 2 semanas, ¿cuántas veces empezaste una conversación con alguien que no conocías?",
+     "text": "En las últimas 2 semanas, ¿cuántas veces dijiste lo que pensabas aunque te diera pena?",
      "options": [
-      "5 o más",
-      "3 o 4",
-      "1 o 2",
+      "Muchas",
+      "Algunas",
+      "Una o dos",
       "Ninguna"
      ]
     },
     {
      "n": 14,
-     "text": "Cuando tienes enfrente a una mujer que te gusta, ¿qué pasa?",
+     "text": "Cuando tienes enfrente a alguien que te importa (una mujer que te gusta, un jefe, un grupo), ¿qué pasa?",
      "options": [
       "Hablo normal",
       "Me pongo nervioso pero hablo",
       "Me trabo",
-      "La evito"
+      "Me alejo"
      ]
     },
     {
@@ -668,7 +705,19 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
    5,
    7
   ],
-  "why": "Eso te sirve esta semana. Pero si llevas años volviendo a lo mismo, el problema no es [su área]. Es quién crees que eres. Mientras te veas como el tipo que recae, vas a recaer, por más ganas que le eches. Eso es lo que cambia el Protocolo MejorYoísta.",
+  "why": "Eso te sirve esta semana. Pero si llevas años volviendo a lo mismo, el problema no es [su área]. Es quién crees que eres. Mientras te veas como el tipo que recae, vas a recaer, por más ganas que le eches.",
+  "whyByArea": {
+   "D": "Eso te sirve esta semana. Pero si llevas años volviendo a lo mismo, no es falta de ganas. Es quién crees que eres."
+  },
+  "whyEnd": "Eso es lo que cambia el Protocolo MejorYoísta.",
+  "freeStart": {
+   "kicker": "Lo que más te frena",
+   "none": "Nada",
+   "line": "Te lo explico en 5 minutos. Y esta misma noche lo pruebas tú mismo.",
+   "button": "Siguiente paso: por qué te pasa",
+   "note": "Está en la Hermandad, en Classroom.",
+   "more": "¿Quieres ver el Protocolo completo ahora?"
+  },
   "before": "Antes: [X] · Hoy: [Y]",
   "next": {
    "first": [
@@ -689,7 +738,7 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
     "A": "21 días para dejar eso que te jala, sin vivir aguantándote.",
     "B": "21 días para volver a cumplir lo que te prometes.",
     "C": "21 días para quitarle tus tardes y tus noches al celular.",
-    "D": "21 días para mover tu cuerpo todos los días, también los días sin ganas.",
+    "D": "21 días para dejar de verte como el que siempre falla.",
     "E": "21 días para dejar de quedarte callado."
    },
    "byBand": [
@@ -791,7 +840,8 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
  },
  "tests": {
   "last": 5,
-  "days": 21
+  "days": 21,
+  "questions": "2026-12-04"
  },
  "written": {
   "testNo": "Test [N]",
@@ -839,18 +889,23 @@ const COMMUNITY_URL = "https://www.skool.com/mimejoryo";
 // ^ Where «Volver a la Hermandad» takes him (the test lives inside the Hermandad). Change only this line.
 const PROTOCOLO_URL = "https://www.skool.com/mimejoryo/classroom";
 // ^ Where «Entrar al Protocolo» takes him: the Hermandad's Classroom, where he unlocks it. Change only this line.
+const NEXT_URL = "https://www.skool.com/mimejoryo/classroom/0f90cf6b?md=083ff190f4794161b5655e03e408916f";
+// ^ Where «Siguiente paso: por qué te pasa» takes him at the end of Test 1 (outside the paid course): the free start in
+//   the Hermandad's Classroom, its page «Por qué sabes qué hacer y no lo haces». Change only this line.
 const SAVE = { action: "https://docs.google.com/forms/d/e/1FAIpQLScPX2kXqTXesu0cvGAqM15nJZr0g2jSXM3Ycxgc9RcdW9desw/formResponse", fields: {"event": "entry.721689575", "visit": "entry.622385501", "src": "entry.183693979", "score": "entry.1510615890", "lowest": "entry.1183412617", "areas": "entry.548019958", "answers": "entry.1653433088", "name": "entry.392447057", "test": "entry.1192902694", "paid": "entry.1942691647"} };
 // ^ Where each test is saved quietly: a Google Form's /formResponse address, and the entry.N name of each of its
 //   questions. `python tools/test_form.py wire` writes this line. With action empty nothing is sent.
 const STORE_KEY = "mmy-test-mejoryoista";
 // ^ The one thing kept on his phone (localStorage, best effort): his name, and for each test he finished its number,
-//   score and date, so the next test can wait its 21 days and show «Antes · Hoy». A phone that refuses it still runs
-//   the test; nothing is kept then.
+//   score, date and the date of the questions he answered (test data, tests.questions), so the next test can wait its
+//   21 days and show «Antes · Hoy». A test kept from other questions counts as absent (keptTests). A phone that refuses
+//   it still runs the test; nothing is kept then.
 // Everything the page says is in the test-data block above (the sources' words). Which test it is comes from the link:
-// ?t= 1 to 5 (1 when missing), and ?p=1 when it is opened inside the paid course (then no offer). Only when SAVE.action
-// is set, each step is sent to the form with a random visit id made for this page load, the link's ?src= tag, the name
-// he typed, the test's number and whether it is inside the paid course, and at the end his number, lowest area, area
-// points and the option he picked for each question (save(), below).
+// ?t= 1 to 5 (1 when missing), and ?p=1 when it is opened inside the paid course (then no offer). Test 1 outside the
+// paid course ends on the free start (result.freeStart): his lowest area first, then the button to NEXT_URL, and the
+// offer behind one quiet line. Only when SAVE.action is set, each step is sent to the form with a random visit id made
+// for this page load, the link's ?src= tag, the name he typed, the test's number and whether it is inside the paid
+// course, and at the end his number, lowest area, area points and the option he picked for each question (save(), below).
 
 const DATA = JSON.parse(document.getElementById('test-data').textContent);
 
@@ -897,10 +952,21 @@ function makeTest(DATA) {
       const x = DATA.result.hours[answers[DATA.result.hoursQuestion - 1]];
       cost = cost.replace('[X × 15]', String(x * 15)).replace('[X] horas', x === 1 ? '1 hora' : x + ' horas');
     }
+    const own = (DATA.result.whyByArea || {})[area.key];      // D has its own: «el problema no es cómo te ves» would contradict itself
     return {
       score, points, areaPoints: per, lowest, band: bandFor(score), offerLine: offerLineFor(score), cost, tonight: area.tonight,
-      why: DATA.result.why.replace('[su área]', area.inLine),
+      why: own || DATA.result.why.replace('[su área]', area.inLine),
     };
+  }
+
+  // ---- Test 1 outside the paid course: the result leads with what holds him back and hands him to the free start ----
+  const freeStart = (w) => !!DATA.result.freeStart && !!w && w.n === 1 && !w.paid;
+  // the turning paragraph keeps its last sentence about the Protocolo only where the offer is the way out (Tests 2 to 5,
+  // and inside the paid course); a full score has its own paragraph without it
+  const whyFor = (R, w) => (R.full || freeStart(w) || !DATA.result.whyEnd ? R.why : R.why + ' ' + DATA.result.whyEnd);
+  function leadSub(a) {                             // his area's sub-line under its name, without the name said twice
+    const s = (a && a.sub) || '', head = String((a && a.label) || '').toLowerCase();
+    return head && s.toLowerCase().indexOf(head) === 0 ? s.slice(head.length).trim() : s;
   }
 
   // ---- which test this is, and the 21 days between one test and the next ----
@@ -924,6 +990,17 @@ function makeTest(DATA) {
     const opens = opensOn(prev.at);
     return now < opens.getTime() ? opens : null;
   }
+  function keptTests(d) {                           // {test number: {score, at, q}} kept here from these questions only:
+    const out = {};                                 // a test kept from other questions (no q, or another) counts as absent
+    if (d && typeof d === 'object' && !Array.isArray(d)) {
+      for (const k of Object.keys(d)) {
+        const x = d[k];
+        if (x && x.q === DATA.tests.questions && Number.isInteger(x.score) && x.score >= 0 && x.score <= 100 &&
+          typeof x.at === 'number' && isFinite(x.at)) out[k] = x;
+      }
+    }
+    return out;
+  }
   const dayMonth = (date) => date.getDate() + ' de ' + DATA.written.months[date.getMonth()];
   const lockText = (n, date) => DATA.written.locked.replace('[N]', String(n)).replace('[fecha]', dayMonth(date));
   function nextText(n) {                            // [bold part, the rest] of the block under «why»
@@ -939,13 +1016,14 @@ function makeTest(DATA) {
   const cleanName = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const nameOk = (s) => { const t = cleanName(s); return t.length >= 2 && t.length <= 60; };
 
-  return { QUESTIONS, maxPoints, areaPoints, bandFor, offerLineFor, notForLineFor, result, LAST, DAYS, param, whichTest, opensOn, lockedUntil,
-    dayMonth, lockText, nextText, againText, insideText, beforeParts, cleanName, nameOk };
+  return { QUESTIONS, maxPoints, areaPoints, bandFor, offerLineFor, notForLineFor, result, freeStart, whyFor, leadSub, LAST, DAYS, param,
+    whichTest, opensOn, lockedUntil, keptTests, dayMonth, lockText, nextText, againText, insideText, beforeParts, cleanName, nameOk };
 }
 // @logic-end
 
 const T = makeTest(DATA);
 const W = DATA.written;
+const F = DATA.result.freeStart || {};   // the words of Test 1's new ending (4 December 2026)
 const N = T.QUESTIONS.length;
 const PER_AREA = DATA.areas.map((a) => a.questions.length * Math.max.apply(null, DATA.points));
 const answers = new Array(N).fill(null);
@@ -971,15 +1049,8 @@ function writeStore(change) {
     window.localStorage.setItem(STORE_KEY, JSON.stringify(v));
   } catch (e) { /* nothing kept: the test works the same */ }
 }
-function doneTests() {                                    // {test number: {score, at}} for the tests finished here
-  const out = {}, d = readStore().tests;
-  if (d && typeof d === 'object') {
-    for (const k of Object.keys(d)) {
-      const x = d[k];
-      if (x && Number.isInteger(x.score) && x.score >= 0 && x.score <= 100 && typeof x.at === 'number' && isFinite(x.at)) out[k] = x;
-    }
-  }
-  return out;
+function doneTests() {                                    // {test number: {score, at, q}} for the tests finished here with
+  return T.keptTests(readStore().tests);                  // these questions; one kept from the old questions counts as absent
 }
 
 const smart = (s) => s;   // quotes stay straight (Alex, 28 Nov 2026: only the straight double quote in anything he or a member reads)
@@ -1114,6 +1185,8 @@ function choose(i, k, btn) {
 function showResult() {
   view = { s: 'result' };
   const R = T.result(answers);
+  const free = T.freeStart(WHICH);             // Test 1 outside the paid course: what holds him back first, then the next step
+  $('result').classList.toggle('free', free);
   const [before, after] = DATA.result.scoreLine.split('[N]');
   $('scoreLabel').textContent = before.replace(/[:\s]+$/, '');
   $('scoreOf').textContent = after.replace(/^\s+|[.\s]+$/g, '');
@@ -1151,7 +1224,20 @@ function showResult() {
     rows.appendChild(row);
   });
 
-  const low = R.full ? { name: 'Ninguna', label: 'Ninguna' } : DATA.areas[R.lowest];
+  // Test 1 outside the paid course: over his score, what holds him back most (its plain name in gold, its sub-line, its cost)
+  const area = R.full ? null : DATA.areas[R.lowest];
+  $('lead').hidden = !free;
+  $('lowHead').hidden = free;
+  if (free) {
+    $('leadKicker').textContent = F.kicker;
+    $('leadName').textContent = area ? area.label : F.none;
+    const sub = area ? T.leadSub(area) : '';
+    $('leadSub').textContent = sub;
+    $('leadSub').hidden = !sub;
+    $('leadCost').textContent = smart(R.cost);
+  }
+  // Tests 2 to 5 and inside the paid course, as before: his lowest area under the first screen
+  const low = area || { name: 'Ninguna', label: 'Ninguna' };
   $('lowName').textContent = low.name;
   $('lowSub').textContent = low.label !== low.name ? low.label : '';
   $('lowSub').hidden = low.label === low.name;
@@ -1159,8 +1245,8 @@ function showResult() {
   $('tonight').textContent = smart(R.tonight);
   const why = $('why');
   why.textContent = '';
-  smart(R.why).split('“Yo”').forEach((part, k) => {
-    if (k) { const y = document.createElement('span'); y.className = 'yo'; y.textContent = '“Yo”'; why.appendChild(y); }
+  smart(T.whyFor(R, WHICH)).split('"Yo"').forEach((part, k) => {
+    if (k) { const y = document.createElement('span'); y.className = 'yo'; y.textContent = '"Yo"'; why.appendChild(y); }
     why.appendChild(document.createTextNode(part));
   });
 
@@ -1184,12 +1270,14 @@ function showResult() {
   $('nextRest').textContent = nextRest;
   $('nextRest').hidden = !nextRest;
   $('next').classList.toggle('last', WHICH.n >= T.LAST);  // the last test: no next one, so no 21-day calendar
+  $('step').hidden = !free;                                // Test 1: the next step is the main way out
   const insideLine = WHICH.paid ? T.insideText(WHICH.n) : T.notForLineFor(R.score);
-  const showOffer = !WHICH.paid && !insideLine;
-  $('offer').hidden = !showOffer;
-  $('inside').hidden = showOffer;
+  const hasOffer = !WHICH.paid && !insideLine;
+  $('open').hidden = !(free && hasOffer);                  // on Test 1 the offer waits behind one quiet line (not at 80 or more)
+  setOffer(hasOffer && !free);                             // Tests 2 to 5 show it open, as before
+  $('inside').hidden = hasOffer;
   setLines($('insideLine'), insideLine);
-  if (showOffer) fillOffer(R);
+  if (hasOffer) fillOffer(R);
   $('endBold').textContent = DATA.result.endBold;
   $('endRest').textContent = DATA.result.endRest;
   $('againLine').textContent = T.againText(WHICH.n);
@@ -1209,10 +1297,16 @@ function showResult() {
   countUp(R.score);
   save('finish', { score: R.score, lowest: R.full ? '' : DATA.areas[R.lowest].key, areas: R.areaPoints.join('-'),
     answers: answers.join('') });
-  writeStore((v) => {                                     // this test, finished: its number, score and date
+  writeStore((v) => {                                     // this test, finished: its number, score, date and which questions
     if (!v.tests || typeof v.tests !== 'object' || Array.isArray(v.tests)) v.tests = {};
-    v.tests[String(WHICH.n)] = { score: R.score, at: Date.now() };
+    v.tests[String(WHICH.n)] = { score: R.score, at: Date.now(), q: DATA.tests.questions };
   });
+}
+
+// the offer, open or closed; on Test 1 the quiet line over it says which (aria-expanded)
+function setOffer(open) {
+  $('offer').hidden = !open;
+  $('offerOpen').setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 // ---- the plan: from his number today to the goal, four stages of 21 days (every word from result.plan) ----
@@ -1325,15 +1419,26 @@ function fillOffer(R) {
 }
 
 // The number and the five bars must fit the first screen (it is screenshotted). The sizes above follow the screen
-// height; if a screen is still too short, only the number is made smaller, down to a floor.
+// height; if a screen is still too short, only the number is made smaller, down to a floor. On Test 1 outside the paid
+// course what holds him back comes first: the number is already small, the bars may run under the first screen, and his
+// lowest area's name stays on one line.
 function fitFold() {
-  const svg = $('num');
+  const svg = $('num'), free = $('result').classList.contains('free');
   svg.style.height = '';
   let h = svg.getBoundingClientRect().height;
   const row = svg.parentNode;
-  const over = () => $('areas').getBoundingClientRect().bottom + window.scrollY > window.innerHeight - 8
+  const over = () => (!free && $('areas').getBoundingClientRect().bottom + window.scrollY > window.innerHeight - 8)
     || row.scrollWidth > row.clientWidth + 1;               // 100 is wider: keep «de 100» beside it
-  while (over() && h > 64) { h -= 6; svg.style.height = h + 'px'; }
+  while (over() && h > (free ? 40 : 64)) { h -= 6; svg.style.height = h + 'px'; }
+  if (free) fitLine($('leadName'), 26);
+}
+// A name in display letters on one line: a phone whose display font is wider than Impact gets it a little smaller.
+function fitLine(el, floor) {
+  el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  const over = () => el.scrollWidth > el.clientWidth + 1 ||
+    Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)) > 1;
+  while (over() && size > floor) { size -= 2; el.style.fontSize = size + 'px'; }
 }
 let lastWidth = window.innerWidth;
 window.addEventListener('resize', () => {
@@ -1427,6 +1532,12 @@ function fitHeadline() {
 }
 $('community').href = COMMUNITY_URL;
 $('offerGo').href = PROTOCOLO_URL;
+$('stepGo').href = NEXT_URL;
+// Test 1's new ending: the line over the button, the button, the note under it, and the quiet line over the offer
+setLines($('stepLine'), F.line || '');
+$('stepButton').textContent = F.button || '';
+$('stepNote').textContent = F.note || '';
+$('openText').textContent = F.more || '';
 buildProgress();
 
 // Test N waits while this phone finished Test N−1 less than 21 days ago: the day it opens, in place of the button
@@ -1491,6 +1602,21 @@ $('offerGo').addEventListener('click', (e) => {
     return;
   }
   save('offer');
+});
+$('stepGo').addEventListener('click', (e) => {
+  if (view.s !== 'result' || $('step').hidden) {
+    e.preventDefault();
+    return;
+  }
+  save('next');
+});
+$('offerOpen').addEventListener('click', () => {           // the quiet line: the offer opens under it, and closes again
+  if (view.s !== 'result' || $('open').hidden) return;
+  const open = $('offer').hidden;
+  setOffer(open);
+  if (!open) return;
+  const top = $('offer').getBoundingClientRect().top;       // a line low on the screen: bring the offer's first lines up
+  if (top > window.innerHeight * 0.62) window.scrollBy({ top: top - window.innerHeight * 0.3, behavior: still ? 'auto' : 'smooth' });
 });
 $('community').addEventListener('click', () => save('community'));
 document.addEventListener('keydown', (e) => {
